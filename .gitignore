@@ -1,0 +1,28 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Database (generated at runtime)
+data/safereport.db
+
+# Large raw data files (too big for GitHub)
+data/raw_reports.csv
+data/clean_reports.csv
+
+# Legacy
+data/classified_reports.json
+
+# OS
+.DS_Store
+Thumbs.db

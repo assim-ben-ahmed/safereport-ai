@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeReport AI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── Header ───────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="logo-wrap">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">SafeReport AI</h1>
+        <p class="brand-sub">Classification intelligente de comptes-rendus de sécurité aérienne</p>
+      </div>
+    </div>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      Powered by Mistral AI
+    </div>
+  </header>
+
+  <!-- ── Navigation ───────────────────────────────────────────── -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" onclick="showTab('analyze')" id="nav-analyze">
+        <span>🔍</span> Analyser
+      </button>
+      <button class="nav-btn" onclick="showTab('batch')" id="nav-batch">
+        <span>📂</span> Traitement par lot
+      </button>
+      <button class="nav-btn" onclick="showTab('dashboard')" id="nav-dashboard">
+        <span>📊</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="showTab('history')" id="nav-history">
+        <span>📋</span> Historique
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Main content ─────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ══ ANALYZE TAB ════════════════════════════════════════════ -->
+    <section id="tab-analyze" class="tab active">
+      <div class="section-header">
+        <h2>Analyser un rapport</h2>
+        <p>Collez un compte-rendu de sécurité aérienne (style ASRS/NASA) pour l'analyser instantanément. <kbd>Ctrl+Entrée</kbd> pour lancer.</p>
+      </div>
+
+      <div class="examples-grid">
+        <button class="example-btn" onclick="loadExample(0)"><span class="ex-icon">🐦</span><span>Bird Strike</span></button>
+        <button class="example-btn" onclick="loadExample(1)"><span class="ex-icon">✈️</span><span>Runway Incursion</span></button>
+        <button class="example-btn" onclick="loadExample(2)"><span class="ex-icon">🔧</span><span>Engine Failure</span></button>
+        <button class="example-btn" onclick="loadExample(3)"><span class="ex-icon">⛈️</span><span>Weather</span></button>
+        <button class="example-btn" onclick="loadExample(4)"><span class="ex-icon">👤</span><span>Human Error</span></button>
+      </div>
+
+      <div class="input-card">
+        <textarea id="report-input" class="report-textarea"
+          placeholder="Collez ici un rapport de sécurité aérienne en anglais...&#10;&#10;Exemple : ON TAKEOFF ROLL AT APPROXIMATELY 80 KTS..."
+          rows="8"></textarea>
+        <div class="input-quality">
+          <div class="quality-bar-track">
+            <div id="quality-bar" class="quality-bar-fill" style="width:0%"></div>
+          </div>
+          <span id="quality-label" class="quality-label">0 mots</span>
+        </div>
+        <div class="input-footer">
+          <span id="char-count" class="char-count">0 caractères</span>
+          <button id="analyze-btn" class="btn-primary" onclick="analyzeReport()">
+            <span id="btn-text">Analyser le rapport</span>
+            <div id="btn-spinner" class="spinner hidden"></div>
+          </button>
+        </div>
+      </div>
+
+      <div id="results" class="results hidden">
+        <div id="severity-banner" class="severity-banner">
+          <div class="banner-left">
+            <span id="sev-icon" class="sev-icon"></span>
+            <div>
+              <div id="sev-label" class="sev-label"></div>
+              <div class="sev-sub">Niveau de sévérité</div>
+            </div>
+          </div>
+          <div class="banner-right">
+            <div class="risk-score-wrap">
+              <div id="risk-score" class="risk-score"></div>
+              <div class="risk-label">Score de risque</div>
+            </div>
+            <button class="copy-btn" onclick="copyResult()" title="Copier le résultat">
+              <span id="copy-icon">📋</span> Copier
+            </button>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Catégorie d'anomalie</div>
+            <div id="m-category" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Phase de vol</div>
+            <div id="m-phase" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Type d'aéronef</div>
+            <div id="m-aircraft" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Confiance IA</div>
+            <div id="m-confidence" class="metric-value"></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Résumé automatique</div>
+          <div id="result-summary" class="summary-text"></div>
+        </div>
+
+        <div class="keywords-card">
+          <div class="keywords-header">
+            <span class="summary-label">Mots-clés identifiés</span>
+            <div id="keyword-chips" class="keyword-chips"></div>
+          </div>
+          <div id="highlighted-text" class="highlighted-text"></div>
+        </div>
+
+        <div class="saved-note">✅ Rapport sauvegardé dans l'historique</div>
+      </div>
+    </section>
+
+    <!-- ══ BATCH TAB ══════════════════════════════════════════════ -->
+    <section id="tab-batch" class="tab hidden">
+      <div class="section-header">
+        <h2>Traitement par lot</h2>
+        <p>Importez un fichier CSV contenant des rapports ASRS pour les classifier automatiquement en masse.</p>
+      </div>
+
+      <!-- Drop zone -->
+      <div id="drop-zone" class="drop-zone" onclick="document.getElementById('csv-input').click()"
+           ondragover="batchDragOver(event)" ondragleave="batchDragLeave(event)" ondrop="batchDrop(event)">
+        <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="batchFileSelected(event)" />
+        <div class="drop-icon">📂</div>
+        <div class="drop-title">Glissez un fichier CSV ici</div>
+        <div class="drop-sub">ou cliquez pour sélectionner — colonnes ASRS détectées automatiquement</div>
+      </div>
+
+      <!-- Column selector (shown after file load) -->
+      <div id="batch-config" class="batch-config hidden">
+        <div class="batch-file-info">
+          <span id="batch-filename" class="batch-filename"></span>
+          <span id="batch-rowcount" class="batch-rowcount"></span>
+        </div>
+        <div class="batch-col-row">
+          <label class="batch-col-label">Colonne contenant les rapports :</label>
+          <select id="batch-col-select" class="filter-select"></select>
+          <label class="batch-col-label">Nombre de rapports à traiter :</label>
+          <select id="batch-limit" class="filter-select">
+            <option value="10">10 rapports</option>
+            <option value="20">20 rapports</option>
+            <option value="50" selected>50 rapports</option>
+            <option value="100">100 rapports</option>
+            <option value="0">Tous</option>
+          </select>
+          <button class="btn-primary" id="batch-start-btn" onclick="startBatch()">
+            <span id="batch-btn-text">Lancer la classification</span>
+            <div id="batch-spinner" class="spinner hidden"></div>
+          </button>
+          <button class="btn-secondary" onclick="resetBatch()">✕ Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div id="batch-progress-wrap" class="batch-progress-wrap hidden">
+        <div class="batch-progress-header">
+          <span id="batch-progress-label">Classification en cours…</span>
+          <span id="batch-progress-count" class="batch-progress-count"></span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="batch-progress-bar" class="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <div id="batch-current-text" class="batch-current-text"></div>
+      </div>
+
+      <!-- Results table -->
+      <div id="batch-results" class="hidden">
+        <div class="batch-results-header">
+          <h3 id="batch-results-title"></h3>
+          <button class="btn-secondary" onclick="downloadBatchCSV()">⬇️ Télécharger les résultats (CSV)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Extrait</th>
+                <th>Catégorie</th>
+                <th>Sévérité</th>
+                <th>Phase</th>
+                <th>Confiance</th>
+                <th>Résumé</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="batch-empty" class="empty-state hidden">
+        <div class="empty-icon">⚠️</div>
+        <p id="batch-empty-msg"></p>
+      </div>
+    </section>
+
+    <!-- ══ DASHBOARD TAB ══════════════════════════════════════════ -->
+    <section id="tab-dashboard" class="tab hidden">
+      <div class="section-header">
+        <h2>Dashboard des tendances</h2>
+        <p>Statistiques agrégées de tous les rapports analysés via SafeReport AI.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-total">—</div>
+          <div class="kpi-label">Rapports analysés</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-categories">—</div>
+          <div class="kpi-label">Catégories distinctes</div>
+        </div>
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-value" id="kpi-high">—</div>
+          <div class="kpi-label">Haute sévérité 🔴</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-top-cat">—</div>
+          <div class="kpi-label">Catégorie principale</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">Répartition par catégorie</h3>
+          <canvas id="chart-category" height="260"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Répartition par sévérité</h3>
+          <canvas id="chart-severity" height="260"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Phase de vol</h3>
+          <canvas id="chart-phase" height="260"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Activité (30 derniers jours)</h3>
+          <canvas id="chart-timeline" height="260"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Mots-clés les plus fréquents</h3>
+          <div id="kw-cloud" class="kw-cloud"></div>
+        </div>
+      </div>
+
+      <div id="dash-empty" class="empty-state hidden">
+        <div class="empty-icon">📊</div>
+        <p>Aucun rapport analysé pour le moment.<br/>Allez dans <strong>Analyser</strong> pour classer vos premiers rapports.</p>
+      </div>
+    </section>
+
+    <!-- ══ HISTORY TAB ════════════════════════════════════════════ -->
+    <section id="tab-history" class="tab hidden">
+      <div class="section-header">
+        <h2>Historique des analyses</h2>
+        <p>Retrouvez, filtrez et exportez tous vos rapports classifiés.</p>
+      </div>
+
+      <div class="quick-filters" id="quick-filters">
+        <span class="qf-chip" onclick="quickFilter('severity','')">Tous</span>
+        <span class="qf-chip qf-high"   onclick="quickFilter('severity','high')">🔴 Haute</span>
+        <span class="qf-chip qf-medium" onclick="quickFilter('severity','medium')">🟡 Moyenne</span>
+        <span class="qf-chip qf-low"    onclick="quickFilter('severity','low')">🟢 Faible</span>
+        <span class="qf-chip" onclick="quickFilter('category','bird_strike')">🐦 Bird Strike</span>
+        <span class="qf-chip" onclick="quickFilter('category','mechanical_failure')">🔧 Mécanique</span>
+        <span class="qf-chip" onclick="quickFilter('category','human_error')">👤 Humain</span>
+        <span class="qf-chip" onclick="quickFilter('category','weather_related')">⛈️ Météo</span>
+      </div>
+
+      <div class="history-controls">
+        <input type="text" id="search-input" class="search-input"
+          placeholder="🔍  Rechercher dans les rapports..." oninput="debounceSearch()" />
+        <select id="filter-cat" class="filter-select" onchange="loadHistory()">
+          <option value="">Toutes les catégories</option>
+          <option value="bird_strike">🐦 Bird Strike</option>
+          <option value="runway_incursion">✈️ Runway Incursion</option>
+          <option value="mechanical_failure">🔧 Panne mécanique</option>
+          <option value="weather_related">⛈️ Météo</option>
+          <option value="human_error">👤 Erreur humaine</option>
+          <option value="communication_issue">📡 Communication</option>
+          <option value="fuel_issue">⛽ Carburant</option>
+          <option value="other">❓ Autre</option>
+        </select>
+        <select id="filter-sev" class="filter-select" onchange="loadHistory()">
+          <option value="">Toutes les sévérités</option>
+          <option value="high">🔴 Haute</option>
+          <option value="medium">🟡 Moyenne</option>
+          <option value="low">🟢 Faible</option>
+        </select>
+        <button class="btn-secondary" onclick="exportCSV()">⬇️ Exporter CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Extrait du rapport</th>
+              <th>Catégorie</th>
+              <th>Sévérité</th>
+              <th>Phase</th>
+              <th>Résumé</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        <div id="history-empty" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <p>Aucun rapport dans l'historique.<br/>Analysez votre premier rapport pour le voir apparaître ici.</p>
+        </div>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>SafeReport AI — Projet personnel d'apprentissage · Données publiques NASA ASRS · Non affilié à un système gouvernemental réel</p>
+  </footer>
+
+  <!-- ── Toast container ──────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── Keyboard shortcut overlay ────────────────────────────── -->
+  <div id="shortcut-overlay" class="hidden" onclick="closeShortcuts(event)">
+    <div class="shortcut-box" onclick="event.stopPropagation()">
+      <h3>⌨️ Raccourcis clavier</h3>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Analyser le rapport</span>
+        <div class="shortcut-key"><kbd>Ctrl</kbd><kbd>Enter</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Onglet Analyser</span>
+        <div class="shortcut-key"><kbd>Alt</kbd><kbd>1</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Onglet Lot</span>
+        <div class="shortcut-key"><kbd>Alt</kbd><kbd>2</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Onglet Dashboard</span>
+        <div class="shortcut-key"><kbd>Alt</kbd><kbd>3</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Onglet Historique</span>
+        <div class="shortcut-key"><kbd>Alt</kbd><kbd>4</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Fermer modal / overlay</span>
+        <div class="shortcut-key"><kbd>Esc</kbd></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Afficher cette aide</span>
+        <div class="shortcut-key"><kbd>?</kbd></div>
+      </div>
+      <div class="shortcut-hint">Cliquez en dehors ou appuyez sur <kbd>Esc</kbd> pour fermer</div>
+    </div>
+  </div>
+
+  <!-- ── History detail modal ─────────────────────────────────── -->
+  <div id="modal-overlay" class="hidden" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-title">Détail du rapport</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-banner" class="modal-banner"></div>
+        <div id="modal-meta" class="modal-meta-grid"></div>
+        <div>
+          <div class="modal-section-title">Résumé automatique</div>
+          <div id="modal-summary" style="font-size:.9rem;line-height:1.6;color:var(--text-muted)"></div>
+        </div>
+        <div>
+          <div class="modal-section-title">Mots-clés</div>
+          <div id="modal-keywords" class="keyword-chips" style="margin-top:4px"></div>
+        </div>
+        <div>
+          <div class="modal-section-title">Texte complet du rapport</div>
+          <div id="modal-fulltext" class="modal-fulltext"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="reAnalyzeFromModal()" style="font-size:.85rem;padding:9px 16px">
+          🔄 Ré-analyser
+        </button>
+        <button class="btn-secondary" onclick="copyModalText()" style="font-size:.85rem;padding:9px 16px">
+          📋 Copier le texte
+        </button>
+        <button class="btn-secondary" onclick="closeModal()" style="font-size:.85rem;padding:9px 16px;margin-left:auto">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
