@@ -1,70 +1,61 @@
 # SafeReport AI ✈️
 
-> **Classification intelligente de comptes-rendus de sécurité aérienne**
-> Propulsé par Mistral AI · FastAPI · SQLite · JavaScript vanilla
+> **LLM-powered classification of aviation safety reports**
+> Built with Mistral AI · FastAPI · SQLite · vanilla JavaScript
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Mistral AI](https://img.shields.io/badge/Mistral_AI-large--latest-ff7000?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZmY3MDAwIi8+PC9zdmc+)](https://mistral.ai)
+[![Mistral AI](https://img.shields.io/badge/Mistral_AI-large--latest-ff7000)](https://mistral.ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
-
-## Présentation
-
-SafeReport AI est une application web complète qui analyse automatiquement des rapports d'incidents aériens (format texte ASRS/NASA) et les classifie en quelques secondes grâce à un LLM.
-
-Inspiré du système **CRESIA** de la DGAC France, ce projet a été construit comme **projet portfolio** pour démontrer la mise en œuvre concrète d'un pipeline de classification NLP appliqué à un domaine métier réel.
+<!-- TODO: screenshot/GIF of dashboard -->
 
 ---
 
-## Fonctionnalités
+## Overview
 
-### 🔍 Analyse unitaire
-- Classifie un rapport en catégorie d'anomalie, sévérité, phase de vol, type d'aéronef
-- Génère un **résumé automatique en français**
-- Calcule un **score de risque 0–100** (sévérité × confiance)
-- Met en évidence les **mots-clés** dans le texte original
-- Effet typewriter sur le résumé — animation IA live
+SafeReport AI is a full-stack web app that reads free-text aviation incident reports (NASA ASRS format) and classifies them in seconds using an LLM.
 
-### 📂 Traitement par lot
-- Import CSV avec **drag-and-drop**
-- Parser CSV RFC-4180 entièrement côté navigateur (sans upload serveur)
-- **Détection automatique** de la colonne narrative (ASRS, Narrative, text…)
-- Barre de progression live, résultats ligne par ligne en temps réel
-- Retry automatique sur rate-limit (5× avec backoff exponentiel)
-- Export CSV enrichi avec tous les champs de classification
-
-### 📊 Dashboard analytique
-- KPI animés (compteur smooth au chargement)
-- 4 graphiques Chart.js : répartition catégories, sévérité, phases de vol, activité temporelle
-- **Nuage de mots-clés** pondéré par fréquence d'apparition
-
-### 📋 Historique
-- Recherche fulltext avec **surbrillance des termes** dans les résultats
-- **Chips de filtre rapide** : 🔴 Haute / 🟡 Moyenne / 🟢 Faible / 🐦 Bird Strike…
-- Modal de détail au clic sur une ligne : texte complet, mots-clés surlignés, badge sévérité
-- Bouton **Ré-analyser** depuis le modal → repasse le rapport dans l'IA
-- Pagination, export CSV complet
-
-### UX / Qualité
-- **Skeleton loaders** (shimmer) pendant le chargement
-- **Toast notifications** pour chaque action (succès, erreur, info)
-- **Barre de qualité de saisie** (rouge → vert selon la richesse du texte)
-- **Raccourcis clavier** : `Ctrl+Enter` analyser · `Alt+1-4` changer d'onglet · `?` aide
-- Thème **dark aérospatial** responsive mobile
+It is inspired by **CRESIA**, the safety-report system used by France's civil aviation authority (DGAC), and was built as a **portfolio project** to show an end-to-end NLP classification pipeline applied to a real business domain.
 
 ---
 
-## Stack technique
+## Features
 
-| Couche | Technologie |
-|--------|-------------|
-| **LLM / IA** | [Mistral AI](https://mistral.ai/) — `mistral-large-latest`, température 0, retry backoff |
+**Single-report analysis**
+- Classifies anomaly category, severity, flight phase and aircraft type
+- Generates a one-sentence summary (in French)
+- Computes a **0–100 risk score** (severity × confidence)
+- Highlights extracted keywords in the original text
+
+**Batch processing**
+- Drag-and-drop CSV import, parsed entirely in the browser (RFC 4180)
+- Auto-detects the narrative column (`ASRS`, `Narrative`, `text`…)
+- Live progress with row-by-row results
+- Automatic retry on rate limits (5× with exponential backoff)
+- Export of the enriched CSV
+
+**Analytics dashboard**
+- Animated KPIs and 4 Chart.js charts (categories, severity, flight phases, activity over time)
+- Keyword cloud weighted by frequency
+
+**History**
+- Full-text search with term highlighting and quick filter chips (severity, bird strike…)
+- Detail modal with a **Re-analyse** button
+- Pagination and full CSV export
+
+**UX:** skeleton loaders, toast notifications, input-quality meter, keyboard shortcuts, responsive dark theme.
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|-------|------------|
+| **LLM** | [Mistral AI](https://mistral.ai/) `mistral-large-latest`, temperature 0, retry with backoff |
 | **Backend** | Python 3.10+ · FastAPI · SQLite (stdlib) · Uvicorn |
-| **Frontend** | HTML5 · CSS3 (custom properties) · JavaScript ES2022 vanilla · Chart.js 4 |
-| **Données** | NASA ASRS — Aviation Safety Reporting System (données publiques) |
-| **Déploiement** | Single-process · `start.bat` pour Windows · health-check avant ouverture navigateur |
+| **Frontend** | HTML5 · CSS3 · vanilla JavaScript (ES2022) · Chart.js 4 |
+| **Data** | NASA ASRS (Aviation Safety Reporting System), public data |
 
 ---
 
@@ -73,76 +64,63 @@ Inspiré du système **CRESIA** de la DGAC France, ce projet a été construit c
 ```
 safereport-ai/
 ├── backend/
-│   ├── main.py          # FastAPI : routes API + serving SPA statique
-│   ├── classifier.py    # Appel Mistral AI + parsing JSON + retry backoff
-│   ├── database.py      # SQLite CRUD : init, save, history, stats, export
+│   ├── main.py          # FastAPI: API routes + static SPA serving
+│   ├── classifier.py    # Mistral AI call, JSON parsing, retry/backoff
+│   ├── database.py      # SQLite CRUD: init, save, history, stats, export
 │   └── requirements.txt
 ├── frontend/
-│   └── static/
-│       ├── index.html   # SPA 4 onglets (Analyser · Lot · Dashboard · Historique)
-│       ├── style.css    # Thème dark + responsive + animations
-│       ├── app.js       # Logic complète : fetch, Chart.js, CSV parser RFC-4180
-│       └── chart.umd.min.js  # Chart.js local (fonctionne hors ligne)
+│   ├── static/          # SPA with 4 tabs (Analyse · Batch · Dashboard · History)
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── app.js       # fetch, Chart.js, RFC 4180 CSV parser
+│   │   └── chart.umd.min.js  # local Chart.js (works offline)
+│   └── app.py, dashboard.py  # alternative Streamlit UI
 ├── scripts/
-│   └── clean_data.py    # Nettoyage CSV ASRS (2 lignes d'en-tête, 126 colonnes)
-├── .env.example         # Template de configuration
-├── .gitignore
-├── start.bat            # Lanceur Windows (poll /api/health avant ouverture navigateur)
-└── README.md
+│   ├── clean_data.py    # ASRS CSV cleaning (2 header rows, 126 columns)
+│   └── test_classifier.py
+├── .env.example
+└── start.bat            # Windows launcher (waits for /api/health, then opens browser)
 ```
 
 ---
 
-## Installation
+## Getting started
 
-### Prérequis
-
-- Python 3.10+
-- Clé API Mistral AI gratuite → [console.mistral.ai](https://console.mistral.ai/)
-
-### Démarrage rapide
+**Prerequisites:** Python 3.10+ and a free Mistral AI API key from [console.mistral.ai](https://console.mistral.ai/).
 
 ```bash
-# 1. Cloner
-git clone https://github.com/<votre-username>/safereport-ai.git
+git clone https://github.com/assim-ben-ahmed/safereport-ai.git
 cd safereport-ai
 
-# 2. Environnement virtuel
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS / Linux
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
 
-# 3. Dépendances
 pip install -r backend/requirements.txt
 
-# 4. Clé API
-cp .env.example .env
-# Éditez .env : MISTRAL_API_KEY=votre_clé_ici
+cp .env.example .env           # then set MISTRAL_API_KEY=your_key
 
-# 5. Lancer
 python -m uvicorn backend.main:app --port 8080
 ```
 
-Ou double-cliquez sur **`start.bat`** (Windows) — le script attend que le serveur soit prêt avant d'ouvrir le navigateur.
-
-Application disponible sur **[http://localhost:8080](http://localhost:8080)**
+On Windows you can also double-click **`start.bat`**. The app runs at **http://localhost:8080**.
 
 ---
 
-## API REST
+## REST API
 
-Documentation interactive Swagger : **[http://localhost:8080/api/docs](http://localhost:8080/api/docs)**
+Interactive Swagger docs: **http://localhost:8080/api/docs**
 
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| `GET` | `/api/health` | Statut du serveur |
-| `POST` | `/api/classify` | Classifier un rapport `{"text": "..."}` |
-| `GET` | `/api/history` | Historique paginé (search, category, severity, page) |
-| `DELETE` | `/api/history/{id}` | Supprimer un rapport |
-| `GET` | `/api/stats` | Statistiques agrégées + top keywords |
-| `GET` | `/api/export` | Export CSV de l'historique complet |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/health` | Server status |
+| `POST` | `/api/classify` | Classify a report `{"text": "..."}` |
+| `GET` | `/api/history` | Paginated history (search, category, severity, page) |
+| `DELETE` | `/api/history/{id}` | Delete a report |
+| `GET` | `/api/stats` | Aggregated stats + top keywords |
+| `GET` | `/api/export` | CSV export of the full history |
 
-### Exemple de réponse `/api/classify`
+Example `/api/classify` response:
 
 ```json
 {
@@ -160,37 +138,31 @@ Documentation interactive Swagger : **[http://localhost:8080/api/docs](http://lo
 
 ---
 
-## Données
+## Keyboard shortcuts
 
-Les rapports de démonstration proviennent du programme public [NASA ASRS](https://asrs.arc.nasa.gov/search/database.html) — base de comptes-rendus volontaires et anonymisés d'incidents aériens.
-
-- Tous les rapports ASRS sont anonymisés à la source
-- Aucune donnée personnelle dans ce dépôt
-
----
-
-## Raccourcis clavier
-
-| Raccourci | Action |
-|-----------|--------|
-| `Ctrl + Enter` | Analyser le rapport |
-| `Alt + 1` | Onglet Analyser |
-| `Alt + 2` | Onglet Traitement par lot |
-| `Alt + 3` | Onglet Dashboard |
-| `Alt + 4` | Onglet Historique |
-| `?` | Afficher l'aide raccourcis |
-| `Esc` | Fermer modal / overlay |
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl + Enter` | Analyse the report |
+| `Alt + 1…4` | Switch tab (Analyse · Batch · Dashboard · History) |
+| `?` | Show shortcut help |
+| `Esc` | Close modal / overlay |
 
 ---
 
-## Auteur
+## Data
 
-**Assim Benchikh** — Étudiant en Data Science / IA à [Aivancity Paris-Cachan](https://aivancity.ai/)
-
-En recherche d'alternance en Data Science / Machine Learning pour 2025.
+Demo reports come from the public [NASA ASRS](https://asrs.arc.nasa.gov/search/database.html) database of voluntary, anonymised incident reports. ASRS reports are de-identified at the source, so this repository contains no personal data.
 
 ---
 
-## Licence
+## Author
 
-[MIT](LICENSE) — Projet personnel d'apprentissage, non affilié à la DGAC, la NASA ou tout autre organisme gouvernemental.
+**Assim Ben Ahmed**, AI & Data Science student at [aivancity Paris-Cachan](https://aivancity.ai/)
+
+Looking for a 24-month alternance in Data Science / ML starting 2026.
+
+---
+
+## License
+
+[MIT](LICENSE). Personal learning project, not affiliated with the DGAC, NASA or any government body.
